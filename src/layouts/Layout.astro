@@ -1,0 +1,100 @@
+---
+import "@fontsource/chivo/400.css";
+import "@fontsource/chivo/700.css";
+import "@fontsource/righteous";
+import chivo400 from "@fontsource/chivo/files/chivo-latin-400-normal.woff2?url";
+import chivo700 from "@fontsource/chivo/files/chivo-latin-700-normal.woff2?url";
+import righteous from "@fontsource/righteous/files/righteous-latin-400-normal.woff2?url";
+import Clock from "../components/Clock.svelte";
+import { CHANNELS, counted, HOURS, PROGRAMMES } from "../lib/format";
+import { catalogStats } from "../lib/stats";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  tv?: boolean;
+}
+
+const { title, tv = false } = Astro.props;
+const stats = await catalogStats();
+const links = [
+  { href: "/", label: "Televízor", current: tv },
+  { href: "/program", label: "Program", current: Astro.url.pathname.startsWith("/program") },
+  { href: "/ako-to-funguje", label: "Ako to funguje", current: Astro.url.pathname === "/ako-to-funguje" },
+  { href: "/zdroje", label: "Zdroje", current: Astro.url.pathname === "/zdroje" },
+];
+const fonts = [righteous, chivo400, chivo700];
+---
+
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    {fonts.map((href) => <link rel="preload" as="font" type="font/woff2" crossorigin href={href} />)}
+    <meta name="description" content="Archíza: slovenská televízia z archívov Internet Archive a STVR. Desiatky kanálov, vysiela nonstop, všetci pozeráme to isté." />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#2e1a10" />
+  </head>
+  <body>
+    <div class:list={["page", { tv }]}>
+      <header class="top">
+        <a class="brand" href="/" aria-label="Archíza">
+          <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect class="tile" width="32" height="32" rx="6" />
+            <path class="shade" d="M8 26V15a8 8 0 0 1 16 0v11h-4v-4h-8v4zM12 18h8v-3a4 4 0 0 0-8 0z" />
+            <path class="tile" d="M10 16h8v-3a4 4 0 0 0-8 0z" />
+            <path class="glyph" d="M6 24V13a8 8 0 0 1 16 0v11h-4v-4h-8v4zM10 16h8v-3a4 4 0 0 0-8 0z" />
+          </svg>
+          <span class="logo-name">ARCHÍZA</span>
+          <span class="logo-sub" title="Slovak TV from the archives">slovenská televízia z archívu</span>
+        </a>
+        <nav class="nav" aria-label="Hlavná navigácia">
+          {links.map((link) => <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>)}
+        </nav>
+        <Clock client:load />
+        <script is:inline>document.querySelector(".top .clock").textContent = new Date().toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", second: "2-digit" });</script>
+      </header>
+      <div class="mosaic" aria-hidden="true"></div>
+
+      <slot />
+      <footer class="foot">
+        <a class="totals" href="/ako-to-funguje">{counted(stats.channels, CHANNELS)} · {counted(stats.items, PROGRAMMES)} · {counted(stats.hours, HOURS)} vysielania</a>{" · "}
+        Vysiela z <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a> a <a href="https://www.stvr.sk/televizia/archiv" target="_blank" rel="noopener">Archívu STVR</a>{" · "}
+        <a href="/zdroje">Zdroje a poďakovanie</a>{" · "}<a href="/zdroje#kontakt">Kontakt</a>
+      </footer>
+      <script is:inline>
+        for (const el of document.querySelectorAll("[data-ms]")) {
+          const time = new Date(Number(el.dataset.ms)).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
+          el.firstChild.nodeValue = "dot" in el.dataset ? time.replace(":", ".") : time;
+        }
+        const guide = document.querySelector(".gwrap");
+        const row = guide?.querySelector(".grow.on");
+        if (row) guide.scrollTop = row.offsetTop - guide.clientHeight / 2 + row.offsetHeight / 2;
+        const saved = (key, fallback) => {
+          try {
+            return JSON.parse(localStorage.getItem("archiza:" + key)) ?? fallback;
+          } catch {
+            return fallback;
+          }
+        };
+        const volume = document.querySelector(".vol");
+        if (volume) {
+          volume.value = saved("volume", 0.8);
+          volume.style.setProperty("--level", `${volume.value * 100}%`);
+          const crt = saved("crt", true);
+          document.querySelector(".screen").classList.toggle("crt", crt);
+          document.querySelector('[title="CRT riadky"]').setAttribute("aria-pressed", crt);
+          const captions = document.querySelector('[aria-label="Titulky"]');
+          captions.setAttribute("aria-pressed", saved("captions", false) && captions.getAttribute("aria-disabled") !== "true");
+          const language = document.querySelector(".cc-lang");
+          if (language?.querySelector(`option[value="${saved("captionLang", "sk")}"]`)) language.value = saved("captionLang", "sk");
+        }
+      </script>
+    </div>
+  </body>
+</html>

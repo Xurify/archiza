@@ -1,0 +1,84 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { CHANNELS, count, counted, HOURS, PROGRAMMES, word } from "../lib/format";
+import { catalogStats } from "../lib/stats";
+
+const stats = await catalogStats();
+---
+
+<Layout title="Ako to funguje · Archíza">
+  <main class="doc how">
+    <header class="masthead">
+      <h1 class="doc-title">Ako to funguje</h1>
+      <span>Návod k televízoru</span>
+    </header>
+
+    <section class="sheet paper">
+      <ul class="stats">
+        <li><b>{count(stats.channels)}</b><span>{word(stats.channels, CHANNELS)}</span></li>
+        <li><b>{count(stats.items)}</b><span>{word(stats.items, PROGRAMMES)}</span></li>
+        <li><b>{count(stats.hours)}</b><span>{word(stats.hours, HOURS)}</span></li>
+      </ul>
+    </section>
+
+    <section class="sheet paper">
+      <h2 class="section-head"><span>1</span>Vysiela sa stále</h2>
+      <p class="note">
+        Každý kanál je dlhý zoznam programov, ktorý sa točí dokola. Čo práve beží, sa nevyberá náhodne, ale vypočíta sa z hodín:
+        každý kanál má pevný začiatok a dĺžku celej slučky, takže všetci, ktorí ho práve pozerajú, vidia tú istú sekundu toho istého programu.
+      </p>
+      <div class="formula">pozícia = (posun + uplynulý čas od začiatku) mod dĺžka slučky</div>
+      <p class="note">
+        Keď televízor zapnete, nastaví sa video presne na toto miesto. Prepnite preč a vráťte sa o desať minút, program medzitým bežal ďalej.
+        Kanál Markíza 24 ide podľa vášho miestneho času, takže ranné vysielanie je ráno a večerné večer.
+      </p>
+    </section>
+
+    <section class="sheet paper">
+      <h2 class="section-head"><span>2</span>Odkiaľ je obsah</h2>
+      <p class="note">
+        <b>Internet Archive</b> ({count(stats.sources.archive.items)} nahrávok, {counted(stats.sources.archive.hours, HOURS)}): filmy, večerníčky, staré reklamy,
+        súťaže a domáce videá, ktoré na archive.org nahrali ľudia z celého sveta. Video sa prehráva priamo z ich serverov.
+      </p>
+      <p class="note">
+        <b>Archív STVR</b> ({count(stats.sources.stvr.items)} dielov, {counted(stats.sources.stvr.hours, HOURS)}): relácie, seriály, dokumenty a správy z verejného archívu
+        Slovenskej televízie a rozhlasu. Archíza si od STVR len vypýta adresu videa a samotný obraz ide rovno z ich serverov.
+        Raz za hodinu sa pozrieme, či v archíve nepribudli nové diely, a pridáme ich na koniec slučky bez toho, aby sa preskočilo, čo práve beží.
+      </p>
+      <p class="note">
+        Relácie STVR <span class="beta">BETA</span> prehrávame z verejného archívu STVR v skúšobnej prevádzke. STVR sme požiadali o súhlas, a ak nás o to požiada, relácie odstránime.
+      </p>
+      <p class="note">
+        <b>Filmová klasika</b> <span class="beta">BETA</span> ({count(stats.sources.yt.items)} filmov, {counted(stats.sources.yt.hours, HOURS)}): české filmy z oficiálneho YouTube kanála
+        <a href="https://www.youtube.com/@Filmovaklasika" target="_blank" rel="noopener">Filmová klasika</a> Národného filmového archívu. Hrajú sa v prehrávači YouTube
+        so všetkým, čo k nemu patrí. Kanál je zatiaľ v skúšobnej prevádzke.
+      </p>
+      <p class="note">
+        <b>Národní filmový archiv</b> <span class="beta">BETA</span>: krátke zábery z kinových týždenníkov 1910–1940 z repozitára LINDAT Karlovej univerzity,
+        pod licenciou CC BY-NC-ND 4.0. Vkladáme ich medzi týždenníky na kanáli 04 TÝŽDENNÍK. Sú v skúšobnej prevádzke.
+      </p>
+      <p class="note">
+        Niektoré relácie STVR sa dajú pozerať len na Slovensku. Divákom v zahraničí ich vynecháme a kanál ide bez nich.
+      </p>
+      <p class="note">Archíza sama žiadne video neukladá. Zoznam všetkých nahrávok a poďakovanie nájdete v <a href="/zdroje">Zdrojoch</a>.</p>
+    </section>
+
+    <section class="sheet paper">
+      <h2 class="section-head"><span>3</span>Titulky</h2>
+      <p class="note">
+        Ak má program titulky, tlačidlo titulkov pod obrazovkou je aktívne. Zapnete ich ním alebo klávesom <kbd>C</kbd>. Slovenské titulky k reláciám STVR dodáva STVR,
+        anglické a české titulky k filmom sú súbory z Internet Archive a k niekoľkým slovenským filmom sme doplnili fanúšikovské titulky,
+        ktoré sme časovo zladili s našimi nahrávkami.
+      </p>
+    </section>
+
+    <section class="sheet paper">
+      <h2 class="section-head"><span>4</span>Ovládanie</h2>
+      <ul class="plain">
+        <li>Šípkami hore a dole prepínate kanály, číslom (napríklad <kbd>0</kbd><kbd>7</kbd>) skočíte priamo na kanál.</li>
+        <li>Čo pôjde dnes, zajtra a pozajtra, nájdete v časti <a href="/program">Program</a>.</li>
+        <li>Hlasitosť a titulky si pamätá váš prehliadač, posledný kanál jedna cookie. Nesledujeme vás a nemáme účty.</li>
+      </ul>
+    </section>
+  </main>
+</Layout>

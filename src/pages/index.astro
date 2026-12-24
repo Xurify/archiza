@@ -1,0 +1,11 @@
+---
+import Tv from "../components/Tv.svelte";
+import Layout from "../layouts/Layout.astro";
+import { initialTv } from "../lib/initial";
+
+const tv = await initialTv(Astro.request, Astro.url, Astro.cookies.get("channel")?.value);
+---
+
+<Layout title="Archíza" tv>
+  <Tv client:load {...tv} />
+</Layout>

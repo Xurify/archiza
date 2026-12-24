@@ -1,0 +1,30 @@
+{
+  "name": "archiza",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "bun run build && wrangler dev",
+    "deploy": "bun run build && wrangler deploy",
+    "check": "astro check",
+    "db:migrate": "wrangler d1 migrations apply archiza --local",
+    "db:seed": "bun scripts/seed.js && wrangler d1 execute archiza --local --file=.seed/seed.sql",
+    "setup": "wrangler d1 migrations apply archiza --local && bun scripts/seed.js && wrangler d1 execute archiza --local --file=.seed/seed.sql",
+    "types": "wrangler types"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
+    "@astrojs/svelte": "^9.1.6",
+    "@fontsource/chivo": "^5.3.0",
+    "@fontsource/righteous": "^5.3.0",
+    "astro": "^7.4.13",
+    "hls.js": "^1.7.4",
+    "svelte": "^5.59.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.168.0"
+  }
+}

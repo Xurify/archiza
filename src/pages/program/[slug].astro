@@ -1,0 +1,89 @@
+---
+import Listing from "../../components/Listing.astro";
+import Layout from "../../layouts/Layout.astro";
+import { listChannels } from "../../lib/catalog";
+import { dayName, pad2 } from "../../lib/format";
+import { dayLineup } from "../../lib/lineups";
+import { numberParam } from "../../lib/params";
+import { outsideSlovakia } from "../../lib/region";
+import { bratislavaDayStart } from "../../lib/zone";
+
+const channels = await listChannels();
+const index = channels.findIndex((c) => c.slug === Astro.params.slug);
+if (index < 0) return Astro.redirect("/program");
+const channel = channels[index];
+
+const now = Date.now();
+const day = numberParam(Astro.url, "den", 0, 0, 2);
+const days = [0, 1, 2].map((n) => bratislavaDayStart(now, n));
+const slots = await dayLineup(channel, days[day], outsideSlovakia(Astro.request, Astro.url));
+const earlier = slots.filter((slot) => slot.endMs <= now);
+const later = slots.filter((slot) => slot.endMs > now);
+
+const dayLabels = ["Dnes", "Zajtra", dayName(days[2]).split(" ")[0]];
+const link = (slug: string, n = day) => `/program/${slug}${n ? `?den=${n}` : ""}`;
+const previous = channels[(index - 1 + channels.length) % channels.length];
+const next = channels[(index + 1) % channels.length];
+---
+
+<Layout title={`Program · ${channel.name} · Archíza`}>
+  <main class="doc program">
+    <header class="masthead">
+      <h1 class="doc-title">Program</h1>
+      <span>{dayName(days[day])}</span>
+    </header>
+
+    <div class="program-body">
+      <nav class="index" aria-label="Kanály">
+        <ol>
+          {channels.map((c) => (
+            <li>
+              <a href={link(c.slug)} title={c.name} aria-current={c.slug === channel.slug ? "page" : undefined}>
+                <b>{pad2(c.id)}</b><span>{c.name}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <section class="sheet paper">
+        <header class="sheet-head">
+          <div class="chhead">
+            <span class="chbox">{pad2(channel.id)}</span>
+            <div>
+              <h2>{channel.name}</h2>
+              <p>{channel.tag}</p>
+            </div>
+          </div>
+          <a class="watch-link" href={`/kanal/${channel.slug}`}>Pozerať naživo →</a>
+        </header>
+
+        <div class="sheet-bar">
+          <nav class="days" aria-label="Deň">
+            {dayLabels.map((label, n) => (
+              <a href={link(channel.slug, n)} aria-current={n === day ? "page" : undefined}>{label}</a>
+            ))}
+          </nav>
+          <nav class="chan-nav" aria-label="Prepnúť kanál">
+            <a href={link(previous.slug)}>« <b>{pad2(previous.id)}</b> {previous.name}</a>
+            <a href={link(next.slug)}><b>{pad2(next.id)}</b> {next.name} »</a>
+          </nav>
+        </div>
+
+        {earlier.length > 0 && (
+          <details class="earlier">
+            <summary>Skôr dnes · {earlier.length}</summary>
+            <Listing slots={earlier} {now} />
+          </details>
+        )}
+        <Listing slots={later} {now} />
+      </section>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  const index = document.querySelector<HTMLElement>(".index");
+  const current = index?.querySelector<HTMLElement>("[aria-current]");
+  if (index && current) index.scrollTop = current.offsetTop - index.clientHeight / 2;
+</script>

@@ -1,0 +1,14 @@
+---
+import Tv from "../../components/Tv.svelte";
+import Layout from "../../layouts/Layout.astro";
+import { getChannel } from "../../lib/catalog";
+import { initialTv } from "../../lib/initial";
+
+const channel = await getChannel(Astro.params.slug ?? "");
+if (!channel) return Astro.redirect("/");
+const tv = await initialTv(Astro.request, Astro.url, channel.slug);
+---
+
+<Layout title={`${channel.name} · Archíza`} tv>
+  <Tv client:load {...tv} />
+</Layout>

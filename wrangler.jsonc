@@ -1,0 +1,10 @@
+{
+  "name": "archiza",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "assets": { "binding": "ASSETS", "directory": "./dist" },
+  "d1_databases": [{ "binding": "DB", "database_name": "archiza", "database_id": "1832f60d-bfca-4003-a1f5-86ad8ceab765", "migrations_dir": "migrations" }],
+  "triggers": { "crons": ["17 * * * *"] },
+  "observability": { "enabled": true }
+}

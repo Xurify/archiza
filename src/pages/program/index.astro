@@ -1,0 +1,6 @@
+---
+import { listChannels } from "../../lib/catalog";
+
+const [first] = await listChannels();
+return Astro.redirect(`/program/${first.slug}`);
+---

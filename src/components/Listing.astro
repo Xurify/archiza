@@ -1,0 +1,33 @@
+---
+import { minutes, printedTime } from "../lib/format";
+import { captionTitle, sourcePageUrl } from "../lib/sources";
+import type { Slot } from "../lib/types";
+
+interface Props {
+  slots: Slot[];
+  now: number;
+}
+
+const { slots, now } = Astro.props;
+---
+
+<ol class="listing">
+  {slots.map(({ item, startMs, endMs }) => {
+    const live = startMs <= now && now < endMs;
+    return (
+      <li class:list={{ past: endMs <= now, onair: live }}>
+        <time>{printedTime(startMs)}</time>
+        <div class="what">
+          <p class="line">
+            <a class="title" href={sourcePageUrl(item)} target="_blank" rel="noopener">{item.title}</a>
+            {item.year && <span class="year">({item.year})</span>}
+            {item.meta.cc?.length && <span class="cc-mini" title={captionTitle(item)}>CC</span>}
+            <span class="leader"></span>
+            {live ? <span class="onair-tag">Naživo</span> : <span class="ln">{minutes(item.durationS)}</span>}
+          </p>
+          {item.meta.sk && <p class="desc">{item.meta.sk}</p>}
+        </div>
+      </li>
+    );
+  })}
+</ol>

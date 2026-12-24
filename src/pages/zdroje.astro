@@ -1,0 +1,140 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { cachedJson } from "../lib/cache";
+import { credits } from "../lib/credits";
+import { count, pad2 } from "../lib/format";
+import { contactEmail } from "../lib/site";
+import { lindatPageUrl } from "../lib/sources";
+import { catalogStats } from "../lib/stats";
+
+const { archive, stvr, lindat, fanSubtitles }: Awaited<ReturnType<typeof credits>> = JSON.parse(await cachedJson("credits-v3", 3600, credits));
+const archiveChannels = [...Map.groupBy(archive, (credit) => credit.number)].map(([number, items]) => ({ number, name: items[0].channel, items }));
+const stvrEpisodes = stvr.reduce((sum, row) => sum + row.episodes, 0);
+const lindatMinutes = Math.round(lindat.reduce((sum, item) => sum + item.seconds, 0) / 60);
+const archiveUrl = (ref: string) => `https://archive.org/details/${encodeURIComponent(ref)}`;
+const { sources } = await catalogStats();
+---
+
+<Layout title="Zdroje · Archíza">
+  <main class="doc credits-page">
+    <header class="masthead">
+      <h1 class="doc-title">Zdroje</h1>
+      <span>Záverečné titulky</span>
+    </header>
+
+    <section class="sheet paper intro">
+      <p>
+        Archíza nič neukladá ani neupravuje. Každý program sa prehráva priamo z verejného archívu, kde ho niekto zachoval,
+        digitalizoval a zverejnil. Táto stránka patrí im.
+      </p>
+      <p class="en">Archíza hosts no video. Everything streams straight from the public archives credited below.</p>
+    </section>
+
+    <section class="sheet paper">
+      <h2 class="section-head"><span>1</span>Internet Archive</h2>
+      <p class="note">
+        {count(archive.length)} nahrávok, spolu {count(sources.archive.hours)} hodín, z <a href="https://archive.org" target="_blank" rel="noopener">archive.org</a>. Ďakujeme
+        ľuďom, ktorí ich nahrali. Meno autora nájdete na stránke každej nahrávky.
+      </p>
+      {archiveChannels.map(({ number, name, items }) => (
+        <details class="channel-credits">
+          <summary>
+            <b>{pad2(number)}</b><span class="name">{name}</span><span class="leader"></span><span class="ln">{items.length} nahr.</span>
+          </summary>
+          <ul class="credit-list">
+            {items.map((item) => (
+              <li>
+                <a href={archiveUrl(item.ref)} target="_blank" rel="noopener" title={item.title}>{item.title}</a>
+                <span class="leader"></span>
+                {item.year && <span class="ln">{item.year}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </section>
+
+    <section class="sheet paper">
+      <h2 class="section-head"><span>2</span>Archív STVR <span class="beta">BETA</span></h2>
+      <p class="note">
+        {count(stvrEpisodes)} dielov, spolu {count(sources.stvr.hours)} hodín, z verejného <a href="https://www.stvr.sk/televizia/archiv" target="_blank" rel="noopener">archívu Slovenskej televízie a rozhlasu</a>.
+        Video aj titulky sa prehrávajú z ich serverov a všetky práva zostávajú STVR.
+        Relácie STVR prehrávame v skúšobnej prevádzke. STVR sme požiadali o súhlas, a ak nás o to požiada, relácie odstránime.
+      </p>
+      <ul class="channel-rows">
+        {stvr.map((row) => (
+          <li>
+            <b>{pad2(row.number)}</b>
+            <a class="name" href={`/program/${row.slug}`}>{row.channel}</a>
+            <span class="leader"></span>
+            <span class="ln">{row.programmes} relácií · {count(row.episodes)} dielov</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sheet paper">
+      <h2 class="section-head"><span>3</span>Filmová klasika <span class="beta">BETA</span></h2>
+      <p class="note">
+        {count(sources.yt.items)} filmov, spolu {count(sources.yt.hours)} hodín, z oficiálneho YouTube kanála
+        <a href="https://www.youtube.com/@Filmovaklasika" target="_blank" rel="noopener">Filmová klasika</a> Národného filmového archívu.
+        Filmy sa prehrávajú v prehrávači YouTube a všetky práva zostávajú ich vlastníkom. Kanál je v skúšobnej prevádzke.
+      </p>
+    </section>
+
+    <section class="sheet paper">
+      <h2 class="section-head"><span>4</span>Národní filmový archiv <span class="beta">BETA</span></h2>
+      <p class="note">
+        {count(lindat.length)} krátkych záberov z kinových týždenníkov 1910–1940, spolu {lindatMinutes} minút, z repozitára
+        <a href="https://lindat.mff.cuni.cz/repository/" target="_blank" rel="noopener">LINDAT/CLARIAH-CZ</a> Karlovej univerzity, kam ich uložil
+        <a href="https://nfa.cz" target="_blank" rel="noopener">Národní filmový archiv</a>. Zábery sú pod licenciou
+        <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.cs" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>: prehrávame ich bez úprav a bez reklám.
+        Sú na kanáli 04 TÝŽDENNÍK v skúšobnej prevádzke a môžeme ich odstrániť.
+      </p>
+      <details class="channel-credits">
+        <summary>
+          <b>04</b><span class="name">TÝŽDENNÍK</span><span class="leader"></span><span class="ln">{lindat.length} záberov</span>
+        </summary>
+        <ul class="credit-list">
+          {lindat.map((item) => (
+            <li>
+              <a href={lindatPageUrl(item.ref)} target="_blank" rel="noopener" title={item.by ? `${item.title} · ${item.by}` : item.title}>{item.title}</a>
+              <span class="leader"></span>
+              {item.year && <span class="ln">{item.year}</span>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </section>
+
+    <section class="sheet paper">
+      <h2 class="section-head"><span>5</span>Titulky</h2>
+      <ul class="plain">
+        <li>Anglické a české titulky pri filmoch z Internet Archive sú súbory, ktoré nahrali autori daných nahrávok.</li>
+        <li>Slovenské titulky pri reláciách STVR poskytuje STVR.</li>
+        {fanSubtitles.length > 0 && (
+          <li>
+            Fanúšikovské slovenské titulky z <a href="https://www.opensubtitles.org" target="_blank" rel="noopener">OpenSubtitles.org</a>: {fanSubtitles.map((sub, i) => <>{i > 0 && ", "}<a href={archiveUrl(sub.ref)} target="_blank" rel="noopener">{sub.title}</a></>)}.
+          </li>
+        )}
+      </ul>
+    </section>
+
+    <section class="sheet paper">
+      <h2 class="section-head"><span>6</span>Písma a softvér</h2>
+      <p class="note">
+        Písma <a href="https://fonts.google.com/specimen/Righteous" target="_blank" rel="noopener">Righteous</a> a <a href="https://fonts.google.com/specimen/Chivo" target="_blank" rel="noopener">Chivo</a> (SIL Open Font License).
+        Postavené na Astro, Svelte, hls.js, YouTube IFrame API a Cloudflare.
+      </p>
+    </section>
+
+    <section class="sheet paper contact" id="kontakt">
+      <h2 class="section-head"><span>7</span>Kontakt a odstránenie obsahu</h2>
+      <p class="note">
+        Ak vlastníte práva k niektorému programu a nechcete, aby ho Archíza vysielala, napíšte na <a href={`mailto:${contactEmail}`}>{contactEmail}</a> s názvom programu alebo odkazom naň.
+        Vyradíme ho z vysielania do 48 hodín. Rovnako nám napíšte, ak chýba poďakovanie alebo je niečo nesprávne.
+      </p>
+      <p class="en">Rights holders: email us and we will remove the programme from the schedule within 48 hours.</p>
+    </section>
+  </main>
+</Layout>

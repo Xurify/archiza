@@ -34,6 +34,7 @@
   let bigPicture = $state(false);
   let osd = $state<{ number?: string; text: string }>();
   let screen: Screen;
+  let setElement: HTMLDivElement;
 
   const channel = $derived(rows[index].channel);
   const upcoming = $derived(rows[index].slots.filter((s) => s.endMs > now));
@@ -90,9 +91,13 @@
     showOsd(channel.name, pad2(channel.id), 2600);
   }
 
-  function tuneAndPower(next: number) {
+  function tuneAndPower(next: number, scrollToSet = false) {
     powerOn();
     tune(next);
+    if (scrollToSet && setElement && setElement.getBoundingClientRect().top < -24) {
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setElement.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    }
   }
 
   function toggleCaptions() {
@@ -161,7 +166,7 @@
 
 <main class="app" class:theater={bigPicture}>
   <section class="stage">
-    <div class="set">
+    <div class="set" bind:this={setElement}>
       <div class="bezel">
         <Screen
           bind:this={screen}
@@ -208,5 +213,5 @@
     {/if}
   </section>
 
-  <Guide {rows} current={index} now={minute} ontune={tuneAndPower} />
+  <Guide {rows} current={index} now={minute} ontune={(next) => tuneAndPower(next, true)} />
 </main>

@@ -42,7 +42,13 @@
   let mounted = false;
   $effect(() => {
     const row = scroller.querySelectorAll<HTMLElement>(".grow")[current];
-    if (mounted && row) scroller.scrollTo({ top: row.offsetTop - scroller.clientHeight / 2 + row.offsetHeight / 2, behavior: "smooth" });
+    if (mounted && row) {
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scroller.scrollTo({
+        top: row.offsetTop - scroller.clientHeight / 2 + row.offsetHeight / 2,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
     mounted = true;
   });
 </script>
@@ -51,17 +57,23 @@
   <div class="gwrap" bind:this={scroller}>
     <div class="grid">
       <div class="gtimes">
-        <div></div>
+        <div class="gcorner" aria-hidden="true"></div>
         <div class="track">
           {#each ticks as tick}<span style:left="{percent(tick)}%" data-ms={tick}>{hourMinute(tick)}</span>{/each}
         </div>
       </div>
-      {#each rows as row, i (row.channel.id)}
-        <div class="grow" class:on={i === current}>
-          <button class="glabel" title={row.channel.en} onclick={() => ontune(i)}>
+      {#each rows as row, rowIndex (row.channel.id)}
+        <div class="grow" class:on={rowIndex === current}>
+          <button
+            type="button"
+            class="glabel"
+            aria-pressed={rowIndex === current}
+            title={row.channel.en}
+            onclick={() => ontune(rowIndex)}
+          >
             <span class="chnum">{pad2(row.channel.id)}</span><span class="chname">{row.channel.name}</span>{#if isBeta(row.channel)}<span class="beta">BETA</span>{/if}
           </button>
-          <div class="gtrack">
+          <div class="gtrack" onclick={() => ontune(rowIndex)}>
             {#if row.slots.length === 0}<div class="gnoise"></div>{/if}
             {#each cells(row) as { slot, left, width, live } (slot.startMs)}
               <div class="gcell" class:cur={live} style:left="{left}%" style:width="calc({width}% - 2px)" title={[`${hourMinute(slot.startMs)} ${slot.item.title}`, slot.item.meta.cc?.length && captionTitle(slot.item)].filter(Boolean).join("\n")}>

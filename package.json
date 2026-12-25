@@ -11,7 +11,8 @@
     "db:migrate": "wrangler d1 migrations apply archiza --local",
     "db:seed": "bun scripts/seed.js && wrangler d1 execute archiza --local --file=.seed/seed.sql",
     "setup": "wrangler d1 migrations apply archiza --local && bun scripts/seed.js && wrangler d1 execute archiza --local --file=.seed/seed.sql",
-    "types": "wrangler types"
+    "types": "wrangler types",
+    "check:streams": "bun scripts/check-streams.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { duration, minutes, pad2, printedTime } from "../lib/format";
   import { captionLanguages, captionTitle, isBeta, isBetaItem, sourceName, sourcePageUrl, subtitlesLabel } from "../lib/sources";
-  import type { Channel, Slot } from "../lib/types";
+  import type { ChannelSummary, Slot } from "../lib/types";
 
-  let { channel, slot, next, now }: { channel: Channel; slot?: Slot; next: Slot[]; now: number } = $props();
+  let { channel, slot, next, now }: { channel: ChannelSummary; slot?: Slot; next: Slot[]; now: number } = $props();
 
   const item = $derived(slot?.item);
   const elapsed = $derived(slot ? (now - slot.startMs) / 1000 : 0);

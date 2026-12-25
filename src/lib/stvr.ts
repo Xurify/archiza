@@ -43,7 +43,10 @@ export async function clipResponse(id: string, proxied: boolean, origin: string)
   if (proxied) {
     for (const source of clip.sources ?? []) source.src = `${origin}/stvr/hls?u=${encodeURIComponent(source.src)}`;
   }
-  return Response.json({ clip }, { headers: { ...CORS, "cache-control": "max-age=1200" } });
+  return Response.json(
+    { clip },
+    { headers: { ...CORS, "cache-control": "public, max-age=1200, s-maxage=1200, stale-while-revalidate=600" } },
+  );
 }
 
 export async function hlsResponse(target: string, origin: string): Promise<Response> {
@@ -53,7 +56,9 @@ export async function hlsResponse(target: string, origin: string): Promise<Respo
   const upstream = await fetch(url, { headers: { referer: `${STVR}/` } });
   const type = upstream.headers.get("content-type") ?? "";
   if (!/mpegurl/i.test(type) && !url.pathname.endsWith(".m3u8")) {
-    return new Response(upstream.body, { status: upstream.status, headers: { ...CORS, "content-type": type || "video/mp2t" } });
+    const segmentHeaders: Record<string, string> = { ...CORS, "content-type": type || "video/mp2t" };
+    if (upstream.ok) segmentHeaders["cache-control"] = "public, max-age=300, s-maxage=300";
+    return new Response(upstream.body, { status: upstream.status, headers: segmentHeaders });
   }
 
   const wrap = (uri: string) => `${origin}/stvr/hls?u=${encodeURIComponent(new URL(uri, url).href)}`;
@@ -61,7 +66,9 @@ export async function hlsResponse(target: string, origin: string): Promise<Respo
     .split("\n")
     .map((line) => (line.startsWith("#") ? line.replace(/URI="([^"]+)"/g, (_, uri) => `URI="${wrap(uri)}"`) : line.trim() ? wrap(line.trim()) : line))
     .join("\n");
-  return new Response(playlist, { status: upstream.status, headers: { ...CORS, "content-type": "application/vnd.apple.mpegurl" } });
+  const playlistHeaders: Record<string, string> = { ...CORS, "content-type": "application/vnd.apple.mpegurl" };
+  if (upstream.ok) playlistHeaders["cache-control"] = "public, max-age=30, s-maxage=30";
+  return new Response(playlist, { status: upstream.status, headers: playlistHeaders });
 }
 
 const seconds = (length = "0:0:0") => length.split(":").reduce((total, part) => total * 60 + Number(part), 0);

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { pad2 } from "../lib/format";
-  import type { Channel } from "../lib/types";
+  import type { ChannelSummary } from "../lib/types";
 
   interface Props {
-    channel: Channel;
+    channel: ChannelSummary;
     muted: boolean;
     volume: number;
     crt: boolean;

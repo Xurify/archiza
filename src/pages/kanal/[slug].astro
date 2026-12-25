@@ -6,7 +6,8 @@ import { initialTv } from "../../lib/initial";
 
 const channel = await getChannel(Astro.params.slug ?? "");
 if (!channel) return Astro.redirect("/");
-const tv = await initialTv(Astro.request, Astro.url, channel.slug);
+const tv = await initialTv(Astro.request, Astro.url, channel.slug, Astro.locals);
+Astro.response.headers.set("cache-control", "private, no-cache");
 ---
 
 <Layout title={`${channel.name} · Archíza`} tv>

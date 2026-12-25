@@ -1,12 +1,15 @@
 export type Source = "archive" | "stvr" | "yt" | "lindat";
 
-export interface Channel {
+export interface ChannelSummary {
   id: number;
   slug: string;
   name: string;
   en: string;
-  tag: string;
   source: Source;
+}
+
+export interface Channel extends ChannelSummary {
+  tag: string;
   localClock: boolean;
   epochMs: number;
   startS: number;
@@ -46,6 +49,27 @@ export interface Slot {
 }
 
 export interface GuideRow {
-  channel: Channel;
+  channel: ChannelSummary;
   slots: Slot[];
+}
+
+export interface WireItem {
+  pos?: number;
+  durationS: number;
+  source?: Source;
+  ref?: string;
+  file?: string;
+  title: string;
+  year?: number;
+  meta?: ItemMeta;
+}
+
+export interface WireSlot {
+  startMs: number;
+  item: WireItem;
+}
+
+export interface WireGuideRow {
+  channel: ChannelSummary;
+  slots: WireSlot[];
 }

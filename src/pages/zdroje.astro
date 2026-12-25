@@ -1,18 +1,21 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { cachedJson } from "../lib/cache";
+import { cachedValue } from "../lib/cache";
 import { credits } from "../lib/credits";
 import { count, pad2 } from "../lib/format";
 import { contactEmail } from "../lib/site";
 import { lindatPageUrl } from "../lib/sources";
 import { catalogStats } from "../lib/stats";
 
-const { archive, stvr, lindat, fanSubtitles }: Awaited<ReturnType<typeof credits>> = JSON.parse(await cachedJson("credits-v3", 3600, credits));
+const [{ archive, stvr, lindat, fanSubtitles }, { sources }] = await Promise.all([
+  cachedValue("credits-v3", 3600, credits),
+  catalogStats(),
+]);
 const archiveChannels = [...Map.groupBy(archive, (credit) => credit.number)].map(([number, items]) => ({ number, name: items[0].channel, items }));
 const stvrEpisodes = stvr.reduce((sum, row) => sum + row.episodes, 0);
 const lindatMinutes = Math.round(lindat.reduce((sum, item) => sum + item.seconds, 0) / 60);
 const archiveUrl = (ref: string) => `https://archive.org/details/${encodeURIComponent(ref)}`;
-const { sources } = await catalogStats();
+Astro.response.headers.set("cache-control", "public, max-age=300, s-maxage=3600, stale-while-revalidate=3600");
 ---
 
 <Layout title="Zdroje · Archíza">

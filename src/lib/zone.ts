@@ -1,11 +1,14 @@
 const zone = "Europe/Bratislava";
 
-export function zoneOffset(ms: number, timeZone: string) {
+export function zoneOffset(ms: number, timeZone: string): number {
   const name = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longOffset" })
     .formatToParts(ms)
     .find((part) => part.type === "timeZoneName")?.value;
   const [, sign, hours, minutes] = name?.match(/([+-])(\d\d):(\d\d)/) ?? [];
-  return sign ? (sign === "+" ? -1 : 1) * (Number(hours) * 60 + Number(minutes)) : 0;
+  if (!sign) return 0;
+  const totalMinutes = Number(hours) * 60 + Number(minutes);
+  if (totalMinutes === 0) return 0;
+  return (sign === "+" ? -1 : 1) * totalMinutes;
 }
 
 export const bratislavaOffset = (ms: number) => zoneOffset(ms, zone);

@@ -8,6 +8,8 @@
     "preview": "bun run build && wrangler dev",
     "deploy": "bun run build && wrangler deploy",
     "check": "astro check",
+    "test": "bun test",
+    "bench": "bun scripts/bench.ts",
     "db:migrate": "wrangler d1 migrations apply archiza --local",
     "db:seed": "bun scripts/seed.js && wrangler d1 execute archiza --local --file=.seed/seed.sql",
     "setup": "wrangler d1 migrations apply archiza --local && bun scripts/seed.js && wrangler d1 execute archiza --local --file=.seed/seed.sql",

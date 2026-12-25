@@ -4,7 +4,7 @@
   import { serverNow } from "../lib/clock";
   import { fetchStvrClip, fileUrl, hlsUrl, type StvrClip } from "../lib/sources";
   import type { Stats } from "../lib/stats";
-  import type { Channel, Slot } from "../lib/types";
+  import type { ChannelSummary, Slot } from "../lib/types";
   import { CHANNELS, counted, HOURS, pad2, PROGRAMMES } from "../lib/format";
   import { hiss, powerThump } from "../lib/sound";
   import { loadYouTube, type YtPlayer } from "../lib/youtube";
@@ -12,7 +12,7 @@
   import Noise from "./Noise.svelte";
 
   interface Props {
-    channel: Channel;
+    channel: ChannelSummary;
     slot?: Slot;
     powered: boolean;
     muted: boolean;
@@ -57,7 +57,7 @@
   let fault = $state(false);
   let watchdog: ReturnType<typeof setTimeout>;
 
-  const key = $derived(powered && slot ? `${channel.id}:${slot.item.pos}:${slot.startMs}` : "");
+  const key = $derived(powered && slot ? `${channel.id}:${slot.item.pos}:${Math.round(slot.startMs / 1000)}` : "");
   const liveOffset = () => (slot ? (serverNow() - slot.startMs) / 1000 + (slot.item.meta.from ?? 0) : 0);
 
   export function toggleFullscreen() {

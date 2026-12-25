@@ -1,4 +1,4 @@
-import type { Channel, Item } from "./types";
+import type { ChannelSummary, Item } from "./types";
 
 export interface StvrClip {
   sources?: { src: string; type: string }[];
@@ -28,7 +28,7 @@ export function sourcePageUrl(item: Item) {
 export const sourceName = (item: Item) =>
   ({ stvr: "Archív STVR", yt: "YouTube · Filmová klasika", lindat: "NFA · LINDAT · CC BY-NC-ND 4.0", archive: "Internet Archive" })[item.source];
 
-export const isBeta = (channel: Channel) => channel.source === "yt" || channel.source === "stvr";
+export const isBeta = (channel: ChannelSummary): boolean => channel.source === "yt" || channel.source === "stvr";
 
 export const isBetaItem = (item: Item) => item.source === "lindat";
 

@@ -4,6 +4,7 @@ import { CHANNELS, count, counted, HOURS, PROGRAMMES, word } from "../lib/format
 import { catalogStats } from "../lib/stats";
 
 const stats = await catalogStats();
+Astro.response.headers.set("cache-control", "public, max-age=300, s-maxage=3600, stale-while-revalidate=3600");
 ---
 
 <Layout title="Ako to funguje · Archíza">

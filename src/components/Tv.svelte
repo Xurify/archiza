@@ -6,23 +6,25 @@
   import { captionLanguages } from "../lib/sources";
   import { load, save } from "../lib/storage";
   import type { Stats } from "../lib/stats";
-  import type { GuideRow, Slot } from "../lib/types";
+  import type { GuideRow, Slot, WireGuideRow, WireSlot } from "../lib/types";
+  import { hydrateGuideRows, hydrateSlots } from "../lib/wire";
   import Controls from "./Controls.svelte";
   import Guide from "./Guide.svelte";
   import NowPlaying from "./NowPlaying.svelte";
   import Screen from "./Screen.svelte";
   import Tuning from "./Tuning.svelte";
 
-  type Props = { rows: GuideRow[]; schedule: Slot[]; slug: string; tz: number; serverTime: number; stats: Stats };
+  type Props = { rows: WireGuideRow[]; schedule: WireSlot[]; slug: string; tz: number; serverTime: number; stats: Stats };
   const initial: Props = $props();
 
   syncClock(initial.serverTime);
 
+  const hydratedRows = hydrateGuideRows(initial.rows);
   const indexOf = (wanted: string) => rows.findIndex((row) => row.channel.slug === wanted);
 
-  let rows = $state(initial.rows);
-  let index = $state(Math.max(0, indexOf(initial.slug)));
-  let schedule = $state(initial.schedule);
+  let rows = $state<GuideRow[]>(hydratedRows);
+  let index = $state(Math.max(0, hydratedRows.findIndex((row) => row.channel.slug === initial.slug)));
+  let schedule = $state<Slot[]>(hydrateSlots(initial.schedule));
   let now = $state(initial.serverTime);
   let powered = $state(false);
   let muted = $state(false);
@@ -36,12 +38,13 @@
   let screen: Screen;
 
   const channel = $derived(rows[index].channel);
-  const upcoming = $derived(rows[index].slots.filter((s) => s.endMs > now));
-  const slot = $derived(upcoming[0]?.startMs <= now ? upcoming[0] : undefined);
+  const upcoming = $derived(rows[index].slots.filter((entry) => entry.endMs > now));
+  const scheduleNow = $derived(schedule.filter((entry) => entry.endMs > now));
+  const activeSlots = $derived(scheduleNow.length ? scheduleNow : upcoming);
+  const slot = $derived(activeSlots[0]?.startMs <= now ? activeSlots[0] : undefined);
   const captionLangs = $derived(slot ? captionLanguages(slot.item) : []);
   const captionLang = $derived(captionLangs.includes(captionPref) ? captionPref : captionLangs[0]);
   const minute = $derived(Math.floor(now / 60000) * 60000);
-  const scheduleNow = $derived(schedule.filter((s) => s.endMs > now));
   const loading = $derived(rows[index].slots.length === 0);
 
   $effect(() => save("volume", volume));

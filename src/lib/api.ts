@@ -1,9 +1,10 @@
 import { syncClock } from "./clock";
-import type { GuideRow, Slot } from "./types";
+import type { GuideRow, Slot, WireGuideRow, WireSlot } from "./types";
+import { hydrateGuideRows, hydrateSlots } from "./wire";
 
-export const tz = () => new Date().getTimezoneOffset();
+export const tz = (): number => new Date().getTimezoneOffset();
 
-const country = () => new URLSearchParams(location.search).get("krajina");
+const country = (): string | null => new URLSearchParams(location.search).get("krajina");
 
 async function get<T extends { now: number }>(path: string): Promise<T> {
   const forced = country();
@@ -14,7 +15,12 @@ async function get<T extends { now: number }>(path: string): Promise<T> {
   return body;
 }
 
-export const fetchGuide = async (hours = 4) => (await get<{ now: number; rows: GuideRow[] }>(`/api/guide?tz=${tz()}&hours=${hours}`)).rows;
+export async function fetchGuide(hours = 4): Promise<GuideRow[]> {
+  const body = await get<{ now: number; rows: WireGuideRow[] }>(`/api/guide?tz=${tz()}&hours=${hours}`);
+  return hydrateGuideRows(body.rows);
+}
 
-export const fetchSchedule = async (slug: string, hours = 12) =>
-  (await get<{ now: number; slots: Slot[] }>(`/api/channels/${slug}?tz=${tz()}&hours=${hours}`)).slots;
+export async function fetchSchedule(slug: string, hours = 12): Promise<Slot[]> {
+  const body = await get<{ now: number; slots: WireSlot[] }>(`/api/channels/${slug}?tz=${tz()}&hours=${hours}`);
+  return hydrateSlots(body.slots);
+}

@@ -3,7 +3,9 @@ import Tv from "../components/Tv.svelte";
 import Layout from "../layouts/Layout.astro";
 import { initialTv } from "../lib/initial";
 
-const tv = await initialTv(Astro.request, Astro.url, Astro.cookies.get("channel")?.value);
+const tv = await initialTv(Astro.request, Astro.url, Astro.cookies.get("channel")?.value, Astro.locals);
+Astro.response.headers.set("cache-control", "private, no-cache");
+Astro.response.headers.set("vary", "Cookie");
 ---
 
 <Layout title="Archíza" tv>

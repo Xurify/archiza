@@ -24,6 +24,7 @@ const dayLabels = ["Dnes", "Zajtra", dayName(days[2]).split(" ")[0]];
 const link = (slug: string, n = day) => `/program/${slug}${n ? `?den=${n}` : ""}`;
 const previous = channels[(index - 1 + channels.length) % channels.length];
 const next = channels[(index + 1) % channels.length];
+Astro.response.headers.set("cache-control", "public, max-age=30, s-maxage=60, stale-while-revalidate=120");
 ---
 
 <Layout title={`Program · ${channel.name} · Archíza`}>
